@@ -12,13 +12,14 @@ sentence-transformers>=3.0.1,<6.0.0
 transformers>=4.41,<5
 
 # Sparse (BM25) retrieval
-rank-bm25==0.2.2
+rank-bm25>=0.2.2
 
 # LLM providers
 groq>=0.9.0
-openai>=1.40.0
+openai>=1.40.0          # ≥1.40 required for beta.chat.completions.parse (Structured Outputs)
 anthropic>=0.20.0
 google-genai>=0.8.0
+google-generativeai>=0.8.0  # ≥0.8 required for response_schema Structured Outputs
 
 # Database
 psycopg2-binary>=2.9.11

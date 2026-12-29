@@ -1,4 +1,12 @@
 .env
+.env.*
+!.env.example
+.git
+.gitignore
+gcp-key.json
+*key*.json
+*credentials*.json
+service-account*.json
 __pycache__/
 *.pyc
 *.pyo
@@ -6,9 +14,6 @@ __pycache__/
 .DS_Store
 *.egg-info/
 dist/
-.env.*
-!.env.example
-gcp-key.json
+build/
 *.log
-.git/
 tests/
