@@ -35,3 +35,8 @@ dist/
 trilink-ai-core/
 
 data/
+
+# Secrets and logs
+gcp-key.json
+*-key.json
+*.log

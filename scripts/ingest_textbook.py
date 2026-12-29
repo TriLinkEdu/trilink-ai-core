@@ -268,7 +268,7 @@ async def run(pdf_path: str, subject_name: str, grade: int,
               dry_run: bool = False, no_content: bool = False):
 
     settings = Settings()
-    if not dry_run:
+    if not dry_run and __name__ == "__main__":
         init_pool(settings.POSTGRES_URL)
 
     subject_code = f"{subject_name[:4].upper()}{grade}"

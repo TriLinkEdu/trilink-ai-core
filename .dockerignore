@@ -6,3 +6,9 @@ __pycache__/
 .DS_Store
 *.egg-info/
 dist/
+.env.*
+!.env.example
+gcp-key.json
+*.log
+.git/
+tests/

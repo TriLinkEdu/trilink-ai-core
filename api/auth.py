@@ -1,3 +1,4 @@
+import secrets
 from functools import lru_cache
 from fastapi import Security, HTTPException, status
 from fastapi.security import APIKeyHeader
@@ -15,6 +16,6 @@ async def require_api_key(api_key: str = Security(_header)) -> str:
     expected = _settings().INTERNAL_API_KEY
     if not expected:
         return api_key  # not configured — open (dev mode)
-    if api_key != expected:
+    if not secrets.compare_digest((api_key or "").encode(), expected.encode()):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid API key")
     return api_key

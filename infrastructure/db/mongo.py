@@ -12,7 +12,8 @@ _db: Database | None = None
 
 def init_mongo(url: str, db_name: str = "trilink") -> None:
     global _client, _db
-    _client = MongoClient(url, tlsCAFile=certifi.where())
+    uses_tls = url.startswith("mongodb+srv://") or "tls=true" in url or "ssl=true" in url
+    _client = MongoClient(url, **({"tlsCAFile": certifi.where()} if uses_tls else {}))
     _db = _client[db_name]
 
 

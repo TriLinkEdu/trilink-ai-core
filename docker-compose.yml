@@ -1,45 +1,55 @@
-services:
+# Self-contained stack: Postgres (pgvector), Mongo and the AI engine.
+# For live reload while developing:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Settings come from .env when present; the two database URLs below override it.
+# Set AI_POSTGRES_URL / AI_MONGO_URL to use external databases instead.
 
+services:
   postgres:
     image: pgvector/pgvector:pg16
+    restart: unless-stopped
     environment:
       POSTGRES_DB: trilink
       POSTGRES_USER: trilink
-      POSTGRES_PASSWORD: trilink
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trilink}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./infrastructure/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - ./infrastructure/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U trilink"]
+      test: ["CMD-SHELL", "pg_isready -U trilink -d trilink"]
       interval: 5s
-      retries: 5
+      retries: 10
 
   mongo:
     image: mongo:7
+    restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "127.0.0.1:${MONGO_HOST_PORT:-27017}:27017"
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 5s
-      retries: 5
+      retries: 10
 
   ai-engine:
     build: .
+    restart: unless-stopped
     ports:
-      - "8000:8000"
-    env_file: .env
+      - "127.0.0.1:${AI_HOST_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_URL: ${AI_POSTGRES_URL:-postgresql://trilink:${POSTGRES_PASSWORD:-trilink}@postgres:5432/trilink}
+      MONGO_URL: ${AI_MONGO_URL:-mongodb://mongo:27017/trilink}
     depends_on:
       postgres:
         condition: service_healthy
       mongo:
         condition: service_healthy
-    volumes:
-      - ./:/app
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 volumes:
   postgres_data:

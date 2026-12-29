@@ -76,7 +76,7 @@ curl -X POST "http://192.168.100.102:8000/api/ai/chat" \
 ### Required in `.env`:
 ```env
 INTERNAL_API_KEY=trilink-dev-shared-secret
-GROQ_API_KEY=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
+GROQ_API_KEY=your_groq_api_key_here
 POSTGRES_URL=postgresql://trilink:trilink_secret@localhost:5433/trilink
 MONGO_URL=mongodb://localhost:27017/trilink
 ```

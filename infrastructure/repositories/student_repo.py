@@ -1,6 +1,7 @@
 from core.models.mastery import TopicMastery
 from core.exceptions import MasteryNotFoundError
 from infrastructure.db.postgres import connection
+from infrastructure.repositories.identity import ensure_student, resolve_subject_id
 
 
 class StudentRepository:
@@ -36,6 +37,7 @@ class StudentRepository:
     def save_mastery(self, student_id: str, topic_id: str, mastery: float) -> None:
         with connection() as conn:
             with conn.cursor() as cur:
+                ensure_student(cur, student_id)
                 cur.execute(
                     """
                     INSERT INTO student_topic_mastery
@@ -52,6 +54,7 @@ class StudentRepository:
     def get_all_masteries(self, student_id: str, subject_id: str) -> list[TopicMastery]:
         with connection() as conn:
             with conn.cursor() as cur:
+                subject_id = resolve_subject_id(cur, subject_id)
                 cur.execute(
                     """
                     SELECT stm.topic_id, stm.mastery_level, stm.assessment_count

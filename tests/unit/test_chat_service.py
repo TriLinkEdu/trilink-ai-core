@@ -182,9 +182,7 @@ class TestRAGPipeline:
     def test_hybrid_retrieve_empty_resources(self, svc):
         """Hybrid retrieval handles empty resource corpus gracefully."""
         import asyncio
-        result = asyncio.get_event_loop().run_until_complete(
-            svc._hybrid_retrieve("photosynthesis")
-        )
+        result = asyncio.run(svc._hybrid_retrieve("photosynthesis"))
         assert isinstance(result, list)
 
     def test_rerank_empty_candidates(self, svc):

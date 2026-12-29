@@ -1,4 +1,5 @@
 from infrastructure.db.postgres import connection
+from infrastructure.repositories.identity import resolve_subject_id
 
 
 class AnalyticsRepository:
@@ -125,6 +126,7 @@ class AnalyticsRepository:
     def get_at_risk_students(self, subject_id: str, limit: int = 50, offset: int = 0) -> list[dict]:
         with connection() as conn:
             with conn.cursor() as cur:
+                subject_id = resolve_subject_id(cur, subject_id)
                 cur.execute("""
                     SELECT
                         sp.student_id,
@@ -165,6 +167,7 @@ class AnalyticsRepository:
     def get_class_performance(self, subject_id: str, limit: int = 50, offset: int = 0) -> dict:
         with connection() as conn:
             with conn.cursor() as cur:
+                subject_id = resolve_subject_id(cur, subject_id)
                 cur.execute("""
                     SELECT t.topic_name, t.topic_code,
                            AVG(stm.mastery_level) as avg_mastery,

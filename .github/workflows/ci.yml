@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: trilink
+          POSTGRES_PASSWORD: trilink
+          POSTGRES_DB: ai
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POSTGRES_URL: postgresql://x:x@127.0.0.1:1/x
+      MONGO_URL: mongodb://127.0.0.1:1/x
+      GROQ_API_KEY: test
+      TEST_POSTGRES_URL: postgresql://trilink:trilink@127.0.0.1:55432/ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: psql "$TEST_POSTGRES_URL" -v ON_ERROR_STOP=1 -f infrastructure/db/schema.sql
+      - run: python -m pytest -q
