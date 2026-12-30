@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, HTTPException, Request, Query
 from api.schemas.content import (
     GenerateLessonRequest, GenerateLessonResponse,
@@ -62,6 +64,13 @@ async def generate_quiz(body: GenerateQuizRequest, request: Request):
         raise
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Quiz generation failed: {exc}") from exc
+
+
+@router.get("/topics/{subject_id}")
+def list_topics(subject_id: UUID):
+    """Topics of a subject, so questions can be tagged with the ids mastery is tracked by."""
+    topics = TopicRepository().get_by_subject(str(subject_id))
+    return {"topics": [{"id": t.id, "name": t.name} for t in topics]}
 
 
 @router.get("/questions/{topic_id}")

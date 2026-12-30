@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Request, Query
 from services.analytics_service import AnalyticsService
 
@@ -36,9 +38,11 @@ async def at_risk_students(
     request: Request,
     limit: int = Query(default=50, le=200),
     offset: int = Query(default=0, ge=0),
+    student_id: list[UUID] | None = Query(default=None),
 ):
     """Teacher: students at risk of falling behind in a subject."""
-    return await _svc(request).at_risk_students(subject_id, limit=limit, offset=offset)
+    student_ids = [str(s) for s in student_id] if student_id else None
+    return await _svc(request).at_risk_students(subject_id, limit=limit, offset=offset, student_ids=student_ids)
 
 
 @router.get("/subject/{subject_id}/class-performance")
@@ -47,6 +51,8 @@ async def class_performance(
     request: Request,
     limit: int = Query(default=50, le=200),
     offset: int = Query(default=0, ge=0),
+    student_id: list[UUID] | None = Query(default=None),
 ):
     """Teacher: per-topic class performance — which topics need re-teaching."""
-    return await _svc(request).class_performance(subject_id, limit=limit, offset=offset)
+    student_ids = [str(s) for s in student_id] if student_id else None
+    return await _svc(request).class_performance(subject_id, limit=limit, offset=offset, student_ids=student_ids)

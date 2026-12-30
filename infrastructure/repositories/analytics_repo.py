@@ -123,7 +123,9 @@ class AnalyticsRepository:
                     {"date": (row[1].date()).isoformat(), "mastery": round(float(row[0]), 3)}
                 ]
 
-    def get_at_risk_students(self, subject_id: str, limit: int = 50, offset: int = 0) -> list[dict]:
+    def get_at_risk_students(
+        self, subject_id: str, limit: int = 50, offset: int = 0, student_ids: list[str] | None = None
+    ) -> list[dict]:
         with connection() as conn:
             with conn.cursor() as cur:
                 subject_id = resolve_subject_id(cur, subject_id)
@@ -143,11 +145,12 @@ class AnalyticsRepository:
                         JOIN topic t ON t.topic_id = stm.topic_id
                         WHERE t.subject_id = %s
                     ) stm ON stm.student_id = sp.student_id
+                    WHERE (%s::uuid[] IS NULL OR sp.student_id = ANY(%s::uuid[]))
                     GROUP BY sp.student_id, u.first_name, u.last_name
                     HAVING AVG(stm.mastery_level) < 0.6 OR AVG(stm.mastery_level) IS NULL
                     ORDER BY avg_mastery ASC NULLS FIRST
                     LIMIT %s OFFSET %s
-                """, (subject_id, limit, offset))
+                """, (subject_id, student_ids, student_ids, limit, offset))
 
                 students = []
                 for r in cur.fetchall():
@@ -164,7 +167,9 @@ class AnalyticsRepository:
                     })
                 return students
 
-    def get_class_performance(self, subject_id: str, limit: int = 50, offset: int = 0) -> dict:
+    def get_class_performance(
+        self, subject_id: str, limit: int = 50, offset: int = 0, student_ids: list[str] | None = None
+    ) -> dict:
         with connection() as conn:
             with conn.cursor() as cur:
                 subject_id = resolve_subject_id(cur, subject_id)
@@ -174,11 +179,12 @@ class AnalyticsRepository:
                            COUNT(stm.student_id) as students_assessed
                     FROM topic t
                     LEFT JOIN student_topic_mastery stm ON stm.topic_id = t.topic_id
+                        AND (%s::uuid[] IS NULL OR stm.student_id = ANY(%s::uuid[]))
                     WHERE t.subject_id = %s
                     GROUP BY t.topic_id, t.topic_name, t.topic_code
                     ORDER BY avg_mastery ASC NULLS FIRST
                     LIMIT %s OFFSET %s
-                """, (subject_id, limit, offset))
+                """, (student_ids, student_ids, subject_id, limit, offset))
 
                 topics = []
                 for r in cur.fetchall():
@@ -201,7 +207,8 @@ class AnalyticsRepository:
                     FROM student_topic_mastery stm
                     JOIN topic t ON t.topic_id = stm.topic_id
                     WHERE t.subject_id = %s
-                """, (subject_id,))
+                        AND (%s::uuid[] IS NULL OR stm.student_id = ANY(%s::uuid[]))
+                """, (subject_id, student_ids, student_ids))
                 row = cur.fetchone()
                 overall = float(row[0]) if row[0] else 0.0
 

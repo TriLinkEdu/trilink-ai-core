@@ -81,6 +81,13 @@ def test_backend_subject_id_resolves_to_ingested_subject(ids):
     assert [row["student_id"] for row in at_risk] == [ids["student"]]
 
 
+def test_at_risk_is_limited_to_the_given_students(ids):
+    repo = AnalyticsRepository()
+    mine = repo.get_at_risk_students(ids["backend_subject"], student_ids=[ids["student"]])
+    assert [row["student_id"] for row in mine] == [ids["student"]]
+    assert repo.get_at_risk_students(ids["backend_subject"], student_ids=[str(uuid.uuid4())]) == []
+
+
 def test_unknown_student_is_rejected(ids):
     with pytest.raises(psycopg2.errors.ForeignKeyViolation):
         StudentRepository().save_mastery(str(uuid.uuid4()), ids["topic"], 0.5)
@@ -88,3 +95,19 @@ def test_unknown_student_is_rejected(ids):
 
 def test_topics_can_be_fetched_by_a_list_of_ids(ids):
     assert [t.name for t in TopicRepository().get_with_prerequisites([ids["topic"]])] == ["Cells"]
+
+
+def test_class_performance_is_limited_to_the_given_students(ids):
+    repo = AnalyticsRepository()
+    mine = repo.get_class_performance(ids["backend_subject"], student_ids=[ids["student"]])
+    assert mine["total_students"] == 1
+    nobody = repo.get_class_performance(ids["backend_subject"], student_ids=[str(uuid.uuid4())])
+    assert nobody["total_students"] == 0
+    assert [t["avg_mastery"] for t in nobody["all_topics"]] == [None]
+
+
+def test_topics_are_listed_for_a_backend_subject(ids):
+    from api.routes.content import list_topics
+
+    topics = list_topics(uuid.UUID(ids["backend_subject"]))["topics"]
+    assert topics == [{"id": ids["topic"], "name": "Cells"}]

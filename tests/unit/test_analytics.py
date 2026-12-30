@@ -96,7 +96,7 @@ class TestAnalyticsService:
     @pytest.mark.asyncio
     async def test_at_risk_passes_pagination(self, svc, mock_repo):
         await svc.at_risk_students("sub1", limit=10, offset=5)
-        mock_repo.get_at_risk_students.assert_called_with("sub1", limit=10, offset=5)
+        mock_repo.get_at_risk_students.assert_called_with("sub1", limit=10, offset=5, student_ids=None)
 
     @pytest.mark.asyncio
     async def test_class_performance_returns_dict(self, svc):
@@ -108,7 +108,7 @@ class TestAnalyticsService:
     @pytest.mark.asyncio
     async def test_class_performance_passes_pagination(self, svc, mock_repo):
         await svc.class_performance("sub1", limit=20, offset=10)
-        mock_repo.get_class_performance.assert_called_with("sub1", limit=20, offset=10)
+        mock_repo.get_class_performance.assert_called_with("sub1", limit=20, offset=10, student_ids=None)
 
 
 # ── QuestionRepository tests ──────────────────────────────────────────────────
