@@ -57,7 +57,7 @@ class StudentRepository:
                 subject_id = resolve_subject_id(cur, subject_id)
                 cur.execute(
                     """
-                    SELECT stm.topic_id, stm.mastery_level, stm.assessment_count
+                    SELECT stm.topic_id, stm.mastery_level, stm.assessment_count, t.topic_name
                     FROM student_topic_mastery stm
                     JOIN topic t ON t.topic_id = stm.topic_id
                     WHERE stm.student_id = %s AND t.subject_id = %s
@@ -72,6 +72,7 @@ class StudentRepository:
                 topic_id=str(r[0]),
                 mastery_level=float(r[1]),
                 assessment_count=r[2],
+                topic_name=r[3],
             )
             for r in rows
         ]

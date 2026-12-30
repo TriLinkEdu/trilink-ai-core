@@ -13,3 +13,4 @@ class TopicMastery:
     topic_id: str
     mastery_level: float  # 0.0 – 1.0
     assessment_count: int = 0
+    topic_name: str = ""

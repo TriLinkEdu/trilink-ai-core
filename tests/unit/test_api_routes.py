@@ -149,3 +149,20 @@ def test_health():
     # Just verify the route exists and returns 200 without DB
     resp = client.get("/health")
     assert resp.status_code == 200
+
+
+def test_llm_outage_returns_503():
+    from core.exceptions import ContentGenerationError
+    from main import create_app
+
+    app = create_app()
+    registry = MagicMock()
+    registry.chat_service.chat = AsyncMock(side_effect=ContentGenerationError("groq", "invalid key"))
+    app.state.registry = registry
+    from api.auth import require_api_key
+    app.dependency_overrides[require_api_key] = lambda: None
+
+    resp = TestClient(app).post("/api/ai/chat", json={"student_id": "s1", "message": "hi"})
+
+    assert resp.status_code == 503
+    assert "invalid key" not in resp.text

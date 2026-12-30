@@ -1,14 +1,18 @@
+import logging
 from contextlib import asynccontextmanager
 import psycopg2.errors
 from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from config.settings import Settings
+from core.exceptions import ContentGenerationError
 from config.plugin_registry import get_registry
 from infrastructure.db.postgres import init_pool, connection
 from infrastructure.db.mongo import init_mongo
 from api.routes import mastery, recommendations, learning_path, content, chat, analytics, ingestion
 from api.auth import require_api_key
+
+logger = logging.getLogger(__name__)
 
 
 def assert_production_config(settings: Settings) -> None:
@@ -50,6 +54,11 @@ def create_app() -> FastAPI:
     @app.exception_handler(psycopg2.errors.InvalidTextRepresentation)
     async def malformed_id(_request: Request, _exc: Exception):
         return JSONResponse(status_code=422, content={"detail": "Malformed identifier"})
+
+    @app.exception_handler(ContentGenerationError)
+    async def generation_unavailable(_request: Request, exc: Exception):
+        logger.error("LLM generation failed: %s", exc)
+        return JSONResponse(status_code=503, content={"detail": "The AI tutor is temporarily unavailable"})
 
     # Health check — no auth (load balancer / Docker healthcheck)
     @app.get("/health")

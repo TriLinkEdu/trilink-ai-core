@@ -34,8 +34,8 @@ CREATE TABLE IF NOT EXISTS topic (
 
 CREATE INDEX IF NOT EXISTS idx_topic_subject   ON topic(subject_id);
 CREATE INDEX IF NOT EXISTS idx_topic_parent    ON topic(parent_topic_id);
-CREATE INDEX IF NOT EXISTS idx_topic_embedding ON topic USING ivfflat (embedding vector_cosine_ops)
-    WITH (lists = 20);
+DROP INDEX IF EXISTS idx_topic_embedding;
+CREATE INDEX IF NOT EXISTS idx_topic_embedding_hnsw ON topic USING hnsw (embedding vector_cosine_ops);
 
 -- -----------------------------------------------------------------------
 -- Topic prerequisites  (many-to-many)
@@ -143,5 +143,5 @@ CREATE TABLE IF NOT EXISTS resource (
 );
 
 CREATE INDEX IF NOT EXISTS idx_resource_topic     ON resource(topic_id);
-CREATE INDEX IF NOT EXISTS idx_resource_embedding ON resource USING ivfflat (embedding vector_cosine_ops)
-    WITH (lists = 20);
+DROP INDEX IF EXISTS idx_resource_embedding;
+CREATE INDEX IF NOT EXISTS idx_resource_embedding_hnsw ON resource USING hnsw (embedding vector_cosine_ops);

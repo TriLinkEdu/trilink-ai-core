@@ -85,6 +85,7 @@ class MasteryService:
         weak = [
             {
                 "topic_id"         : m.topic_id,
+                "topic_name"       : m.topic_name,
                 "mastery_level"    : m.mastery_level,
                 "assessment_count" : m.assessment_count,
             }
